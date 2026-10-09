@@ -1,57 +1,71 @@
-# Reel — frontend for complete-backend (SPOTIFYCLAUDED)
+# SpotifyClauded
 
-React + Vite + Tailwind v4 frontend for your `complete-backend` music streaming API.
+SpotifyClauded is a full-stack music app with an Express API and a React/Vite
+frontend. The API can serve the built frontend locally, or the frontend and API
+can be deployed as separate Render services.
 
-## 1. Install
+## Requirements
 
-```
-npm install
-```
+- Node.js
+- MongoDB
+- ImageKit credentials for music uploads
 
-## 2. Configure the API URL for local development
+## Run locally
 
-Copy `.env.example` to `.env` if the backend is not running on port 3000. The
-Vite development server proxies `/api` requests to this URL:
+1. Install the backend and frontend dependencies:
 
-```
-VITE_API_URL=http://localhost:3000
-```
+   ```sh
+   npm ci
+   npm --prefix frontend ci
+   ```
 
-## 3. Run it
+2. Copy `.env.example` to `.env` and fill in the backend values. For local
+   development, `MONGO_URI`, `JWT_SECRET`, and `IMAGEKIT_PRIVATE_KEY` are
+   required.
 
-```
-npm run dev
-```
+3. Start the backend and frontend development servers:
 
-Opens on `http://localhost:5173`.
+   ```sh
+   npm run dev
+   ```
 
-## Deploy to Vercel
+   The API runs on `http://localhost:3000` and Vite runs on
+   `http://localhost:5173`.
 
-`vercel.json` proxies `/api/*` through the frontend's own origin to the Render
-backend, and serves the Vite app for client-side routes such as `/dashboard`.
-This keeps the authentication cookie first-party in the browser. If the backend
-URL changes, update the rewrite destination in `vercel.json`. Do not set
-`VITE_API_URL` in Vercel; the frontend uses same-origin `/api` requests there.
+4. To build the frontend, run `npm run build` from the repository root.
 
-Login and registration set an HTTP-only `token` cookie. On page load, the
-frontend validates that cookie using `GET /api/auth/me` and clears stale local
-user state when the backend rejects it. The artist dashboard loads prior uploads
-through `GET /api/music/mine`.
+## Deploy on Render
 
-## Pages
+Deploy two services from this repository:
 
-- `/login`, `/register` — auth, with a user/artist toggle on register
-- `/browse` — all tracks (user role)
-- `/albums`, `/albums/:albumId` — album list and detail (user role)
-- `/dashboard` — upload tracks + create albums (artist role)
+### Backend (Web Service)
 
-## Structure
+- Root Directory: repository root
+- Build Command: `npm ci`
+- Start Command: `npm start`
+- Environment variables:
+  - `MONGO_URI`: MongoDB connection string
+  - `JWT_SECRET`: long, random secret
+  - `IMAGEKIT_PRIVATE_KEY`: ImageKit private key
+  - `CLIENT_ORIGIN`: the deployed frontend URL, including `https://` and no
+    trailing slash
 
-```
-src/
-  api/axios.js          axios instance (withCredentials: true)
-  context/AuthContext    login/register/logout + localStorage persistence
-  context/PlayerContext  audio element, queue, play/pause/seek
-  components/           Navbar, Deck (bottom player bar), ProtectedRoute, TrackRow
-  pages/                 Login, Register, Browse, Albums, AlbumDetail, ArtistDashboard, NotFound
-```
+The API health endpoint is `/api/health`.
+
+### Frontend (Static Site)
+
+- Root Directory: `frontend`
+- Build Command: `npm ci && npm run build`
+- Publish Directory: `dist`
+- Environment variable:
+  - `VITE_API_URL`: backend service URL, including `https://` and no trailing
+    slash (for example, `https://your-api.onrender.com`)
+
+Set `CLIENT_ORIGIN` to the frontend's Render URL. If either service URL changes,
+update the corresponding environment variable and redeploy the affected service.
+
+## Secrets and local configuration
+
+Do not commit `.env` files or real credentials. The root `.gitignore` excludes
+them; `.env.example` contains only variable names and safe placeholders. Set
+production secrets in the Render dashboard.

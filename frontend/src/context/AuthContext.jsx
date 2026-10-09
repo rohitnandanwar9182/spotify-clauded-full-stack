@@ -42,6 +42,7 @@ export function AuthProvider({ children }) {
       localStorage.removeItem(STORAGE_KEY)
     }
   }
+  
 
   async function register({ username, email, password, role }) {
     const { data } = await api.post('/api/auth/register', { username, email, password, role })

@@ -1,11 +1,16 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const frontendRoot = path.dirname(fileURLToPath(import.meta.url))
+
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const env = loadEnv(mode, frontendRoot, 'VITE_')
 
   return {
+    root: frontendRoot,
     plugins: [react(), tailwindcss()],
     server: {
       port: 5173,
@@ -15,6 +20,9 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
         },
       },
+    },
+    build: {
+      outDir: path.resolve(frontendRoot, 'dist'),
     },
   }
 })
