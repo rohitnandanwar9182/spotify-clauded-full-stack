@@ -1,8 +1,8 @@
 # SpotifyClauded
 
 SpotifyClauded is a full-stack music app with an Express API and a React/Vite
-frontend. The API can serve the built frontend locally, or the frontend and API
-can be deployed as separate Render services.
+frontend. The Express server serves the built frontend, so both can run together
+as one Render Web Service.
 
 ## Requirements
 
@@ -36,33 +36,22 @@ can be deployed as separate Render services.
 
 ## Deploy on Render
 
-Deploy two services from this repository:
+Deploy one Web Service from this repository:
 
-### Backend (Web Service)
-
-- Root Directory: repository root
-- Build Command: `npm ci`
+- Root Directory: repository root (leave blank in Render)
+- Build Command: `npm ci && npm --prefix frontend ci && npm run build`
 - Start Command: `npm start`
 - Environment variables:
   - `MONGO_URI`: MongoDB connection string
   - `JWT_SECRET`: long, random secret
   - `IMAGEKIT_PRIVATE_KEY`: ImageKit private key
-  - `CLIENT_ORIGIN`: the deployed frontend URL, including `https://` and no
-    trailing slash
+  - `CLIENT_ORIGIN`: this service's Render URL, including `https://` and with
+    no trailing slash (for example, `https://spotify-clauded.onrender.com`)
 
-The API health endpoint is `/api/health`.
-
-### Frontend (Static Site)
-
-- Root Directory: `frontend`
-- Build Command: `npm ci && npm run build`
-- Publish Directory: `dist`
-- Environment variable:
-  - `VITE_API_URL`: backend service URL, including `https://` and no trailing
-    slash (for example, `https://your-api.onrender.com`)
-
-Set `CLIENT_ORIGIN` to the frontend's Render URL. If either service URL changes,
-update the corresponding environment variable and redeploy the affected service.
+There is no separate Static Site service or publish directory. The build creates
+`frontend/dist`, which the Express server serves alongside the API. The frontend
+uses same-origin `/api` requests, so `VITE_API_URL` is not required. The API
+health endpoint is `/api/health`.
 
 ## Secrets and local configuration
 
